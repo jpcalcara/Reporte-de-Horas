@@ -112,16 +112,15 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="h-16 border-b border-border bg-card flex items-center justify-between px-6">
+      <header className="h-16 border-b border-border bg-card flex items-center px-6">
         <div className="flex items-center gap-4">
           <img src={wiseCxLogo} alt="WiseCX Logo" className="h-10 [&_path]:fill-primary" data-testid="img-wisecx-logo" style={{ filter: 'brightness(0) saturate(100%) invert(8%) sepia(96%) saturate(5495%) hue-rotate(265deg) brightness(88%) contrast(117%)' }} />
-          <div className="h-8 w-px bg-border"></div>
-          <div className="flex items-center gap-3">
-            <Clock className="h-5 w-5 text-primary" />
-            <h1 className="text-2xl font-semibold text-foreground">
-              Reporte de Horas
-            </h1>
-          </div>
+        </div>
+        <div className="flex-1 flex items-center justify-center gap-3">
+          <Clock className="h-5 w-5 text-primary" />
+          <h1 className="text-2xl font-semibold text-foreground">
+            Reporte de Horas
+          </h1>
         </div>
         {reportData && reportData.pmSummaries.length > 0 && (
           <div className="flex gap-2">

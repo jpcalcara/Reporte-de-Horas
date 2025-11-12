@@ -23,7 +23,8 @@ interface PMSummaryTableProps {
 export function PMSummaryTable({ pmSummaries }: PMSummaryTableProps) {
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
 
-  const toggleRow = (pmName: string) => {
+  const toggleRow = (pmName: string, hasHours: boolean) => {
+    if (!hasHours) return;
     const newExpanded = new Set(expandedRows);
     if (newExpanded.has(pmName)) {
       newExpanded.delete(pmName);
@@ -62,11 +63,12 @@ export function PMSummaryTable({ pmSummaries }: PMSummaryTableProps) {
             {pmSummaries.map((pm, index) => {
               const isExpanded = expandedRows.has(pm.pmName);
               const isEven = index % 2 === 0;
+              const hasHours = pm.totalHours > 0;
               return (
                 <React.Fragment key={pm.pmName}>
                   <TableRow
-                    className={`hover-elevate cursor-pointer ${isEven ? '' : 'bg-muted/20'}`}
-                    onClick={() => toggleRow(pm.pmName)}
+                    className={`${hasHours ? 'hover-elevate cursor-pointer' : ''} ${isEven ? '' : 'bg-muted/20'}`}
+                    onClick={() => toggleRow(pm.pmName, hasHours)}
                     data-testid={`row-pm-${pm.pmName}`}
                   >
                     <TableCell className="font-medium text-foreground px-4 py-3">
@@ -103,10 +105,12 @@ export function PMSummaryTable({ pmSummaries }: PMSummaryTableProps) {
                       </Badge>
                     </TableCell>
                     <TableCell className="px-4 py-3">
-                      {isExpanded ? (
-                        <ChevronUp className="h-4 w-4 text-muted-foreground" />
-                      ) : (
-                        <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                      {hasHours && (
+                        isExpanded ? (
+                          <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                        ) : (
+                          <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                        )
                       )}
                     </TableCell>
                   </TableRow>
