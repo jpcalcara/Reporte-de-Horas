@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/table";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+import { ExternalLink } from "lucide-react";
 import type { TimeEntry } from "@shared/schema";
 
 interface DetailTableProps {
@@ -32,6 +33,9 @@ export function DetailTable({ entries }: DetailTableProps) {
             <TableHead className="text-xs font-medium uppercase tracking-wide">
               Notas
             </TableHead>
+            <TableHead className="text-xs font-medium uppercase tracking-wide">
+              Link Asana
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -48,6 +52,22 @@ export function DetailTable({ entries }: DetailTableProps) {
               </TableCell>
               <TableCell className="text-sm text-muted-foreground px-4 py-3">
                 {entry.notes || "—"}
+              </TableCell>
+              <TableCell className="text-sm px-4 py-3">
+                {entry.asanaLink ? (
+                  <a 
+                    href={entry.asanaLink} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-primary hover:underline"
+                    data-testid={`link-asana-${entry.id}`}
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    Ver tarea
+                  </a>
+                ) : (
+                  "—"
+                )}
               </TableCell>
             </TableRow>
           ))}

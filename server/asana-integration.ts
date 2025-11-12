@@ -149,13 +149,16 @@ export async function fetchTimeEntriesFromAsana(from?: Date, to?: Date): Promise
         if (from && taskDate < from) continue;
         if (to && taskDate > to) continue;
 
+        const asanaTaskUrl = `https://app.asana.com/0/${project.gid}/${taskData.gid}`;
+
         const timeEntry: TimeEntry = {
           id: taskData.gid!,
           pmName: taskData.assignee.name,
           date: taskDate,
           project: clientId,
           hours: hours,
-          notes: taskData.notes || undefined
+          notes: taskData.notes || undefined,
+          asanaLink: asanaTaskUrl
         };
 
         timeEntries.push(timeEntry);
