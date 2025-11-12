@@ -10,6 +10,7 @@ import { LoadingState } from "@/components/loading-state";
 import { Button } from "@/components/ui/button";
 import { exportToExcel, exportToPDF } from "@/lib/export";
 import type { PMSummary, ReportSummary } from "@shared/schema";
+import wiseCxLogo from "@assets/wisecx-logo.png";
 
 const getYesterday = () => {
   const yesterday = new Date();
@@ -112,11 +113,15 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background">
       <header className="h-16 border-b border-border bg-card flex items-center justify-between px-6">
-        <div className="flex items-center gap-3">
-          <Clock className="h-6 w-6 text-primary" />
-          <h1 className="text-2xl font-semibold text-foreground">
-            Reporte de Horas
-          </h1>
+        <div className="flex items-center gap-4">
+          <img src={wiseCxLogo} alt="WiseCX Logo" className="h-10" data-testid="img-wisecx-logo" />
+          <div className="h-8 w-px bg-border"></div>
+          <div className="flex items-center gap-3">
+            <Clock className="h-5 w-5 text-primary" />
+            <h1 className="text-2xl font-semibold text-foreground">
+              Reporte de Horas
+            </h1>
+          </div>
         </div>
         {reportData && reportData.pmSummaries.length > 0 && (
           <div className="flex gap-2">
