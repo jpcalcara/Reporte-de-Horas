@@ -1,18 +1,35 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { sql } from "drizzle-orm";
 
-export const users = pgTable("users", {
+export const timeEntries = pgTable("time_entries", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+  pmName: text("pm_name").notNull(),
+  date: timestamp("date").notNull(),
+  project: text("project").notNull(),
+  hours: integer("hours").notNull(),
+  notes: text("notes"),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const insertTimeEntrySchema = createInsertSchema(timeEntries).omit({
+  id: true,
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type InsertTimeEntry = z.infer<typeof insertTimeEntrySchema>;
+export type TimeEntry = typeof timeEntries.$inferSelect;
+
+// Frontend-only types for aggregated data
+export type PMSummary = {
+  pmName: string;
+  totalHours: number;
+  lastEntryDate: Date | null;
+  status: "complete" | "missing";
+  entries: TimeEntry[];
+};
+
+export type ReportSummary = {
+  totalHours: number;
+  activePMs: number;
+  missingEntries: number;
+};
