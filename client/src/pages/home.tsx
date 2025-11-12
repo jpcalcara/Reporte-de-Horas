@@ -12,9 +12,17 @@ import { exportToExcel, exportToPDF } from "@/lib/export";
 import type { PMSummary, ReportSummary } from "@shared/schema";
 import wiseCxLogo from "@assets/image_1762922658630.png";
 
+const getYesterday = () => {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  yesterday.setHours(0, 0, 0, 0);
+  return yesterday;
+};
+
 export default function Home() {
-  const [dateFrom, setDateFrom] = useState<Date | undefined>();
-  const [dateTo, setDateTo] = useState<Date | undefined>();
+  const yesterday = getYesterday();
+  const [dateFrom, setDateFrom] = useState<Date | undefined>(yesterday);
+  const [dateTo, setDateTo] = useState<Date | undefined>(yesterday);
   const [selectedPM, setSelectedPM] = useState<string | undefined>("all");
   const [selectedStatus, setSelectedStatus] = useState<string | undefined>("all");
   const [selectedQuarter, setSelectedQuarter] = useState<string | undefined>("all");
@@ -23,7 +31,10 @@ export default function Home() {
     to?: string;
     pmName?: string;
     status?: string;
-  }>({});
+  }>({
+    from: yesterday.toISOString(),
+    to: yesterday.toISOString(),
+  });
 
   const apiUrl = Object.values(appliedFilters).some(v => v)
     ? `/api/report?${new URLSearchParams(
@@ -87,12 +98,16 @@ export default function Home() {
   };
 
   const handleClearFilters = () => {
-    setDateFrom(undefined);
-    setDateTo(undefined);
+    const newYesterday = getYesterday();
+    setDateFrom(newYesterday);
+    setDateTo(newYesterday);
     setSelectedPM("all");
     setSelectedStatus("all");
     setSelectedQuarter("all");
-    setAppliedFilters({});
+    setAppliedFilters({
+      from: newYesterday.toISOString(),
+      to: newYesterday.toISOString(),
+    });
   };
 
   return (

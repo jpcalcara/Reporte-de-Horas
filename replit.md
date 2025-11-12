@@ -15,6 +15,7 @@ Help teams quickly identify:
 ### MVP Features
 1. **Date Range Filtering**
    - Calendar date pickers for "from" and "to" dates
+   - **Defaults to previous day**: Application automatically loads with yesterday's date pre-populated
    - Clear and apply filter buttons
    - Instant query on filter application
 
@@ -230,11 +231,23 @@ The integration requires these specific custom fields in your Asana project:
 
 ## Recent Changes
 
+### 2025-11-12: Default Date to Yesterday
+- **Default Date Behavior**: Application now defaults to showing previous day's records
+  - Both "from" and "to" dates automatically set to yesterday on page load
+  - Filters applied automatically with yesterday's date
+  - Clear filters button resets to yesterday (not empty dates)
+  - Ensures standup meetings always start with relevant recent data
+
+### 2025-11-12: Visual Simplification
+- **Charts Removed**: Removed bar, pie, and line charts per user request
+  - Focus on tabular data and metrics cards
+  - Cleaner, faster interface optimized for daily standup usage
+
 ### 2025-11-12: WiseCX Branding and UX Enhancements
 - **WiseCX Branding**: Applied institutional color scheme and logo
   - Added WiseCX logo to application header
   - Updated color scheme to purple/violet (HSL 260 50% 30% for primary)
-  - Applied brand colors throughout UI components (buttons, badges, charts)
+  - Applied brand colors throughout UI components (buttons, badges)
   
 - **Quarter Selector**: Added quick date range selection
   - Dropdown with Q1, Q2, Q3, Q4 options
