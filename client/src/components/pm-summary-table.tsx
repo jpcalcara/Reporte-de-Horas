@@ -38,25 +38,26 @@ export function PMSummaryTable({ pmSummaries }: PMSummaryTableProps) {
       <h2 className="text-lg font-medium text-foreground mb-4">
         Resumen por Project Manager
       </h2>
-      <div className="overflow-x-auto max-h-[600px] overflow-y-auto relative">
-        <Table>
-          <TableHeader className="sticky top-0 bg-card z-10">
-            <TableRow>
-              <TableHead className="text-sm font-medium uppercase tracking-wide bg-card">
-                PM
-              </TableHead>
-              <TableHead className="text-sm font-medium uppercase tracking-wide bg-card">
-                Total Horas
-              </TableHead>
-              <TableHead className="text-sm font-medium uppercase tracking-wide bg-card">
-                Última Entrada
-              </TableHead>
-              <TableHead className="text-sm font-medium uppercase tracking-wide bg-card">
-                Estado
-              </TableHead>
-              <TableHead className="w-12 bg-card"></TableHead>
-            </TableRow>
-          </TableHeader>
+      <div className="relative border rounded-md">
+        <div className="overflow-auto max-h-[500px]">
+          <Table>
+            <TableHeader className="sticky top-0 bg-card z-10 border-b">
+              <TableRow>
+                <TableHead className="text-sm font-medium uppercase tracking-wide bg-card">
+                  PM
+                </TableHead>
+                <TableHead className="text-sm font-medium uppercase tracking-wide bg-card">
+                  Total Horas
+                </TableHead>
+                <TableHead className="text-sm font-medium uppercase tracking-wide bg-card">
+                  Última Entrada
+                </TableHead>
+                <TableHead className="text-sm font-medium uppercase tracking-wide bg-card">
+                  Estado
+                </TableHead>
+                <TableHead className="w-12 bg-card"></TableHead>
+              </TableRow>
+            </TableHeader>
           <TableBody>
             {pmSummaries.map((pm, index) => {
               const isExpanded = expandedRows.has(pm.pmName);
@@ -123,6 +124,7 @@ export function PMSummaryTable({ pmSummaries }: PMSummaryTableProps) {
             })}
           </TableBody>
         </Table>
+      </div>
       </div>
     </Card>
   );
