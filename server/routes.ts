@@ -5,9 +5,20 @@ import { fetchTimeEntriesFromAsana } from "./asana-integration";
 import type { TimeEntry, PMSummary, ReportSummary } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  app.post("/api/seed", async (req, res) => {
+    try {
+      await storage.clearAllData();
+      await storage.seedSampleData();
+      res.json({ success: true, message: "Sample data seeded successfully" });
+    } catch (error) {
+      console.error("Error seeding data:", error);
+      res.status(500).json({ error: "Error al cargar datos de ejemplo" });
+    }
+  });
+
   app.get("/api/report", async (req, res) => {
     try {
-      const { from, to, source } = req.query;
+      const { from, to, source, pmName, status } = req.query;
       
       const fromDate = from ? new Date(from as string) : undefined;
       const toDate = to ? new Date(to as string) : undefined;
@@ -23,6 +34,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.error('Error fetching from Asana, using sample data:', asanaError);
           entries = await storage.getTimeEntriesByDateRange(fromDate, toDate);
         }
+      }
+
+      if (pmName) {
+        entries = entries.filter(entry => entry.pmName === pmName as string);
       }
 
       const pmMap = new Map<string, TimeEntry[]>();
@@ -59,6 +74,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       pmSummaries.sort((a, b) => a.pmName.localeCompare(b.pmName));
 
+      let filteredSummaries = pmSummaries;
+      if (status === 'complete') {
+        filteredSummaries = pmSummaries.filter(pm => pm.status === 'complete');
+      } else if (status === 'missing') {
+        filteredSummaries = pmSummaries.filter(pm => pm.status === 'missing');
+      }
+
       const totalHours = entries.reduce((sum, entry) => sum + entry.hours, 0);
       const activePMs = pmSummaries.length;
       const missingEntries = pmSummaries.filter(pm => pm.status === "missing").length;
@@ -71,7 +93,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({
         summary,
-        pmSummaries,
+        pmSummaries: filteredSummaries,
       });
     } catch (error) {
       console.error("Error fetching report:", error);
