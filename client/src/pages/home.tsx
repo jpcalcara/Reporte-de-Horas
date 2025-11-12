@@ -17,6 +17,7 @@ export default function Home() {
   const [dateTo, setDateTo] = useState<Date | undefined>();
   const [selectedPM, setSelectedPM] = useState<string | undefined>("all");
   const [selectedStatus, setSelectedStatus] = useState<string | undefined>("all");
+  const [selectedQuarter, setSelectedQuarter] = useState<string | undefined>("all");
   const [appliedFilters, setAppliedFilters] = useState<{
     from?: string;
     to?: string;
@@ -40,6 +41,42 @@ export default function Home() {
 
   const availablePMs = reportData?.availablePMs || [];
 
+  const handleQuarterChange = (quarter: string | undefined) => {
+    setSelectedQuarter(quarter);
+    
+    if (!quarter || quarter === "all") {
+      return;
+    }
+    
+    const currentYear = new Date().getFullYear();
+    let from: Date;
+    let to: Date;
+    
+    switch (quarter) {
+      case "Q1":
+        from = new Date(currentYear, 0, 1);
+        to = new Date(currentYear, 2, 31);
+        break;
+      case "Q2":
+        from = new Date(currentYear, 3, 1);
+        to = new Date(currentYear, 5, 30);
+        break;
+      case "Q3":
+        from = new Date(currentYear, 6, 1);
+        to = new Date(currentYear, 8, 30);
+        break;
+      case "Q4":
+        from = new Date(currentYear, 9, 1);
+        to = new Date(currentYear, 11, 31);
+        break;
+      default:
+        return;
+    }
+    
+    setDateFrom(from);
+    setDateTo(to);
+  };
+
   const handleApplyFilters = () => {
     setAppliedFilters({ 
       from: dateFrom?.toISOString(), 
@@ -54,6 +91,7 @@ export default function Home() {
     setDateTo(undefined);
     setSelectedPM("all");
     setSelectedStatus("all");
+    setSelectedQuarter("all");
     setAppliedFilters({});
   };
 
@@ -97,11 +135,13 @@ export default function Home() {
             dateTo={dateTo}
             selectedPM={selectedPM}
             selectedStatus={selectedStatus}
+            selectedQuarter={selectedQuarter}
             availablePMs={availablePMs}
             onDateFromChange={setDateFrom}
             onDateToChange={setDateTo}
             onPMChange={setSelectedPM}
             onStatusChange={setSelectedStatus}
+            onQuarterChange={handleQuarterChange}
             onApply={handleApplyFilters}
             onClear={handleClearFilters}
           />

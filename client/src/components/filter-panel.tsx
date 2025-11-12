@@ -22,11 +22,13 @@ interface FilterPanelProps {
   dateTo: Date | undefined;
   selectedPM: string | undefined;
   selectedStatus: string | undefined;
+  selectedQuarter: string | undefined;
   availablePMs: string[];
   onDateFromChange: (date: Date | undefined) => void;
   onDateToChange: (date: Date | undefined) => void;
   onPMChange: (pm: string | undefined) => void;
   onStatusChange: (status: string | undefined) => void;
+  onQuarterChange: (quarter: string | undefined) => void;
   onApply: () => void;
   onClear: () => void;
 }
@@ -36,11 +38,13 @@ export function FilterPanel({
   dateTo,
   selectedPM,
   selectedStatus,
+  selectedQuarter,
   availablePMs,
   onDateFromChange,
   onDateToChange,
   onPMChange,
   onStatusChange,
+  onQuarterChange,
   onApply,
   onClear,
 }: FilterPanelProps) {
@@ -48,6 +52,25 @@ export function FilterPanel({
     <Card className="p-6">
       <div className="flex flex-col gap-4">
         <div className="flex flex-col md:flex-row md:items-end gap-4">
+          <div className="flex-1 space-y-2">
+            <label className="text-sm font-medium text-foreground">
+              Trimestre
+            </label>
+            <Select value={selectedQuarter} onValueChange={onQuarterChange}>
+              <SelectTrigger className="h-10" data-testid="select-quarter">
+                <Calendar className="h-4 w-4 mr-2 text-muted-foreground" />
+                <SelectValue placeholder="Seleccionar trimestre" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Personalizado</SelectItem>
+                <SelectItem value="Q1">Q1 (Ene-Mar)</SelectItem>
+                <SelectItem value="Q2">Q2 (Abr-Jun)</SelectItem>
+                <SelectItem value="Q3">Q3 (Jul-Sep)</SelectItem>
+                <SelectItem value="Q4">Q4 (Oct-Dic)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
           <div className="flex-1 space-y-2">
             <label className="text-sm font-medium text-foreground">
               Fecha Desde
@@ -155,7 +178,7 @@ export function FilterPanel({
               className="flex-1 md:flex-none"
               data-testid="button-apply-filters"
             >
-              Aplicar Filtros
+              Buscar
             </Button>
             <Button
               onClick={onClear}
