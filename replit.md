@@ -198,32 +198,37 @@ A PM is considered:
 ## Asana Integration
 
 ### How It Works
-The application now supports fetching real data from Asana:
+The application fetches real-time data from a specific Asana project:
 
-1. **Automatic Data Sync**: By default, the app fetches tasks from your Asana workspace
-2. **Fallback to Sample Data**: If Asana is unavailable or encounters an error, it falls back to sample data
-3. **Empty Results**: If Asana returns zero tasks (a valid result), the app shows an empty report
-4. **Custom Fields Support**: Looks for hours/time fields in Asana tasks (horas, hours, time, tiempo)
-5. **Default Hours**: If no time field is found, defaults to 8 hours per task
+1. **Specific Project**: Only fetches data from the project "Status Proyectos Imple Técnica"
+2. **Automatic Data Sync**: By default, the app fetches tasks from this project
+3. **Fallback to Sample Data**: If Asana is unavailable or encounters an error, it falls back to sample data
+4. **Hours Validation**: Only includes tasks that have hours registered (skips tasks with 0 hours)
+5. **Client Tracking**: Uses the "ID Cliente" field to identify which client each task belongs to
 
 ### Data Mapping
 - **PM Name**: Task assignee name
 - **Date**: Task completion date (or modified date)
-- **Project**: First project associated with the task
-- **Hours**: Custom field value or default (8 hours)
+- **Project**: Value from "ID Cliente" custom field (or "Sin Cliente" if not set)
+- **Hours**: Value from "Tiempo Invertido (PMs)" custom field
 - **Notes**: Task notes/description
+
+### Required Custom Fields in Asana
+The integration requires these specific custom fields in your Asana project:
+
+1. **Tiempo Invertido (PMs)** (Number field)
+   - This field stores the hours logged by each PM
+   - Only tasks with hours > 0 will be included in reports
+
+2. **ID Cliente** (Text or Dropdown field)
+   - This field identifies which client the task belongs to
+   - Used as the "Project" identifier in reports
+   - Tasks without this field will show as "Sin Cliente"
 
 ### Query Parameters
 - `from`: Start date (ISO format)
 - `to`: End date (ISO format)  
 - `source=sample`: Force use of sample data instead of Asana
-
-### Setup Custom Fields in Asana
-For accurate hour tracking, create a custom field in your Asana project:
-1. Go to your Asana project
-2. Click "Customize" 
-3. Add a "Number" field named "Hours", "Horas", "Time", or "Tiempo"
-4. Set the value for each task
 
 ## Recent Changes
 

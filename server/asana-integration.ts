@@ -74,56 +74,74 @@ export async function fetchTimeEntriesFromAsana(from?: Date, to?: Date): Promise
       return [];
     }
 
+    const targetProject = projectsResponse.data.find(p => 
+      p.name === 'Status Proyectos Imple Técnica'
+    );
+
+    if (!targetProject || !targetProject.gid) {
+      console.log('Project "Status Proyectos Imple Técnica" not found in Asana workspace');
+      return [];
+    }
+
+    console.log(`Found target project: ${targetProject.name} (${targetProject.gid})`);
+
     const timeEntries: TimeEntry[] = [];
+    const project = targetProject;
 
-    for (const project of projectsResponse.data) {
-      if (!project.gid) continue;
+    let offset: string | undefined = undefined;
+    let hasMore = true;
 
-      let offset: string | undefined = undefined;
-      let hasMore = true;
+    while (hasMore) {
+      const tasksResponse = await tasksApi.getTasks({
+        project: project.gid,
+        opt_fields: 'name,assignee.name,completed_at,modified_at,projects.name,notes,custom_fields',
+        completed_since: from ? from.toISOString() : undefined,
+        limit: 100,
+        offset: offset,
+      });
 
-      while (hasMore) {
-        const tasksResponse = await tasksApi.getTasks({
-          project: project.gid,
-          opt_fields: 'name,assignee.name,completed_at,modified_at,projects.name,notes,custom_fields',
-          completed_since: from ? from.toISOString() : undefined,
-          limit: 100,
-          offset: offset,
+      if (!tasksResponse.data || tasksResponse.data.length === 0) {
+        break;
+      }
+
+      for (const task of tasksResponse.data) {
+        if (!task.gid) continue;
+
+        const taskDetails = await tasksApi.getTask(task.gid, {
+          opt_fields: 'name,assignee.name,completed_at,modified_at,projects.name,notes,custom_fields'
         });
 
-        if (!tasksResponse.data || tasksResponse.data.length === 0) {
-          break;
-        }
-
-        for (const task of tasksResponse.data) {
-          if (!task.gid) continue;
-
-          const taskDetails = await tasksApi.getTask(task.gid, {
-            opt_fields: 'name,assignee.name,completed_at,modified_at,projects.name,notes,custom_fields'
-          });
-
-          const taskData = taskDetails.data;
-        
+        const taskData = taskDetails.data;
+      
         if (!taskData.assignee?.name) continue;
 
         let hours = 0;
+        let clientId = 'Sin Cliente';
+        
         if (taskData.custom_fields && Array.isArray(taskData.custom_fields)) {
           const hoursField = taskData.custom_fields.find((field: any) => 
-            field.name?.toLowerCase().includes('hours') || 
-            field.name?.toLowerCase().includes('horas') ||
-            field.name?.toLowerCase().includes('time') ||
-            field.name?.toLowerCase().includes('tiempo')
+            field.name === 'Tiempo Invertido (PMs)'
+          );
+          
+          const clientField = taskData.custom_fields.find((field: any) => 
+            field.name === 'ID Cliente'
           );
           
           if (hoursField?.number_value) {
             hours = hoursField.number_value;
           } else if (hoursField?.text_value) {
             hours = parseFloat(hoursField.text_value) || 0;
-          } else {
-            hours = 8;
           }
-        } else {
-          hours = 8;
+          
+          if (clientField?.text_value) {
+            clientId = clientField.text_value;
+          } else if (clientField?.enum_value?.name) {
+            clientId = clientField.enum_value.name;
+          }
+        }
+
+        if (hours === 0) {
+          continue;
         }
 
         const taskDate = new Date(taskData.completed_at || taskData.modified_at || new Date());
@@ -131,27 +149,22 @@ export async function fetchTimeEntriesFromAsana(from?: Date, to?: Date): Promise
         if (from && taskDate < from) continue;
         if (to && taskDate > to) continue;
 
-        const projectName = taskData.projects && taskData.projects.length > 0
-          ? taskData.projects[0].name || 'Sin Proyecto'
-          : 'Sin Proyecto';
-
         const timeEntry: TimeEntry = {
           id: taskData.gid!,
           pmName: taskData.assignee.name,
           date: taskDate,
-          project: projectName,
+          project: clientId,
           hours: hours,
           notes: taskData.notes || undefined
         };
 
-          timeEntries.push(timeEntry);
-        }
+        timeEntries.push(timeEntry);
+      }
 
-        if (tasksResponse.next_page && tasksResponse.next_page.offset) {
-          offset = tasksResponse.next_page.offset;
-        } else {
-          hasMore = false;
-        }
+      if (tasksResponse.next_page && tasksResponse.next_page.offset) {
+        offset = tasksResponse.next_page.offset;
+      } else {
+        hasMore = false;
       }
     }
 
