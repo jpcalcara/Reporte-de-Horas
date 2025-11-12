@@ -10,7 +10,7 @@ import { LoadingState } from "@/components/loading-state";
 import { Button } from "@/components/ui/button";
 import { exportToExcel, exportToPDF } from "@/lib/export";
 import type { PMSummary, ReportSummary } from "@shared/schema";
-import wiseCxLogo from "@assets/wisecx-logo.svg";
+import wiseCxLogo from "@assets/wisecx-logo-colored.png";
 
 const getYesterday = () => {
   const yesterday = new Date();
