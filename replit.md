@@ -65,14 +65,7 @@ Help teams quickly identify:
    - Both exports respect active filters (date range, PM, status)
    - Professional formatting with headers, summaries, and detail tables
 
-9. **Visual Charts**
-   - Bar chart: Hours distribution by PM
-   - Pie chart: Hours distribution by project
-   - Line chart: Hours trend over time
-   - Charts built with Recharts library
-   - All charts respect active filters
-
-10. **Automated Alerts**
+9. **Automated Alerts**
     - Banner highlighting PMs with missing recent entries
     - Configurable threshold (default: 2 days)
     - Shows count and list of affected PMs
@@ -114,7 +107,6 @@ Help teams quickly identify:
       - summary-cards.tsx      # Metrics cards
       - pm-summary-table.tsx   # Main PM table
       - detail-table.tsx       # Detail view
-      - charts.tsx             # Visual charts (bar, pie, line)
       - alerts-banner.tsx      # Automated alerts for missing entries
       - empty-state.tsx        # No data state
       - loading-state.tsx      # Loading skeletons
@@ -274,12 +266,6 @@ The integration requires these specific custom fields in your Asana project:
   - Excel export (.xlsx) with formatted tables and summaries
   - PDF export with autotable formatting
   - Both exports respect all active filters
-  
-- **Visual Charts**: Implemented three chart types using Recharts
-  - Bar chart showing hours distribution by PM
-  - Pie chart showing hours distribution by project
-  - Line chart showing hours trend over time
-  - All charts respect active filters and use ISO date keys
   
 - **Automated Alerts**: Created alert system for missing entries
   - Configurable threshold (default: 2 days without entries)

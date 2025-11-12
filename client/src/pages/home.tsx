@@ -4,7 +4,6 @@ import { Clock, FileDown, FileSpreadsheet } from "lucide-react";
 import { FilterPanel } from "@/components/filter-panel";
 import { SummaryCards } from "@/components/summary-cards";
 import { PMSummaryTable } from "@/components/pm-summary-table";
-import { Charts } from "@/components/charts";
 import { AlertsBanner } from "@/components/alerts-banner";
 import { EmptyState } from "@/components/empty-state";
 import { LoadingState } from "@/components/loading-state";
@@ -159,7 +158,6 @@ export default function Home() {
               <AlertsBanner pmSummaries={reportData.pmSummaries} daysThreshold={3} />
               <SummaryCards summary={reportData.summary} />
               <PMSummaryTable pmSummaries={reportData.pmSummaries} />
-              <Charts pmSummaries={reportData.pmSummaries} />
             </>
           )}
         </div>
