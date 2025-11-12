@@ -33,7 +33,8 @@ Help teams quickly identify:
 
 4. **Detail View**
    - Nested table within expanded PM rows
-   - Columns: Date, Project/Activity, Hours, Notes
+   - Columns: Date, Project/Activity, Hours, Notes, Link Asana
+   - Direct links to Asana tasks for quick access
    - Scrollable if many entries
    - Clear visual hierarchy
 
@@ -52,9 +53,11 @@ Help teams quickly identify:
 7. **Advanced Filtering**
    - Filter by PM name (dropdown with all available PMs)
    - Filter by status (All, Complete, Missing)
-   - All filters work together (PM + Status + Date range)
+   - Quarter selector (Q1-Q4) for quick date range selection
+   - All filters work together (PM + Status + Date range + Quarter)
    - Filters properly applied before data aggregation
    - PM selector remains populated regardless of active filters
+   - "Buscar" button to apply filters
 
 8. **Export Functionality**
    - Export to Excel (.xlsx) using xlsx library
@@ -96,6 +99,8 @@ Help teams quickly identify:
 ### Design System
 - Carbon Design System principles
 - IBM Plex Sans typography
+- WiseCX institutional branding (purple/violet color scheme)
+- WiseCX logo in header
 - Information clarity over visual flair
 - Fast scanning and decision-making optimized
 
@@ -212,6 +217,7 @@ The application fetches real-time data from a specific Asana project:
 - **Project**: Value from "ID Cliente" custom field (or "Sin Cliente" if not set)
 - **Hours**: Value from "Tiempo Invertido (PMs)" custom field
 - **Notes**: Task notes/description
+- **Asana Link**: Direct URL to the task in Asana (task.permalink_url)
 
 ### Required Custom Fields in Asana
 The integration requires these specific custom fields in your Asana project:
@@ -231,6 +237,26 @@ The integration requires these specific custom fields in your Asana project:
 - `source=sample`: Force use of sample data instead of Asana
 
 ## Recent Changes
+
+### 2025-11-12: WiseCX Branding and UX Enhancements
+- **WiseCX Branding**: Applied institutional color scheme and logo
+  - Added WiseCX logo to application header
+  - Updated color scheme to purple/violet (HSL 260 50% 30% for primary)
+  - Applied brand colors throughout UI components (buttons, badges, charts)
+  
+- **Quarter Selector**: Added quick date range selection
+  - Dropdown with Q1, Q2, Q3, Q4 options
+  - Automatically sets date range for selected quarter
+  - "Personalizado" option for custom date ranges
+  
+- **Asana Task Links**: Enhanced detail table with direct links
+  - Added "Link Asana" column to detail tables
+  - Clickable links to individual tasks in Asana
+  - Quick access to task details from the report
+  
+- **UI Text Updates**: Improved button labels
+  - Changed "Aplicar Filtros" to "Buscar" for clarity
+  - More intuitive search/filter workflow
 
 ### 2025-11-12: Advanced Features Complete
 - **PostgreSQL Migration**: Migrated from in-memory storage to PostgreSQL with Drizzle ORM
