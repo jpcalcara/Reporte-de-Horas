@@ -34,8 +34,8 @@ Help teams quickly identify:
 
 4. **Detail View**
    - Nested table within expanded PM rows
-   - Columns: Date, Project/Activity, Hours, Notes, Link Asana
-   - Direct links to Asana tasks for quick access
+   - Columns: Date, Project/Activity, Hours, Notes, Link Pipefy
+   - Direct links to Pipefy cards for quick access
    - Scrollable if many entries
    - Clear visual hierarchy
 
@@ -144,7 +144,7 @@ Query parameters:
 - `to` (optional): ISO date string for end date
 - `pmName` (optional): Filter by specific PM name
 - `status` (optional): Filter by status ("complete" or "missing")
-- `source` (optional): "sample" to force sample data instead of Asana
+- `source` (optional): "sample" to force sample data instead of Pipefy
 
 Response:
 ```json
@@ -206,36 +206,42 @@ The application fetches real-time data from a specific Pipefy pipe using GraphQL
 5. **Child Relations**: Uses nested "Horas Invertidas" relationship to extract individual time entries
 
 ### Data Mapping
-- **PM Name**: Card assignee name (first assignee in the assignees array)
-- **Date**: "Fecha" custom field (date field)
-- **Project**: Value from "Proyecto" or "Cliente" field in child card, or parent card title if not available
-- **Hours**: "Horas" field value from each child card in "Horas Invertidas" relation (float_value)
-- **Notes**: "Comentario" custom field (long_text) from parent card, or child card title
-- **Pipefy Link**: Direct URL to the card in Pipefy (https://app.pipefy.com/pipes/{PIPE_ID}/cards/{CARD_ID})
+- **PM Name**: Card assignee name (first assignee in the assignees array from parent card)
+- **Date**: "Fecha" field from child card in "Horas Invertidas" relation (parsed from DD/MM/YYYY format)
+- **Project**: Parent card title
+- **Hours**: "Horas" field value from each child card in "Horas Invertidas" relation (float_value or value parsed as float)
+- **Notes**: "Comentario" field from child card, or child card title if not available
+- **Pipefy Link**: Direct URL to the parent card in Pipefy (https://app.pipefy.com/pipes/{PIPE_ID}/cards/{CARD_ID})
 
 ### Required Fields in Pipefy
 The integration requires these specific fields in your Pipefy pipe:
 
+**Parent Card (Project card in pipe 302700898):**
 1. **assignees** (Standard field)
    - Standard card field that tracks who is assigned to the card
    - First assignee is used as the PM name
-
-2. **Fecha** (Custom date field)
-   - Custom field of type date
-   - Tracks the start or reference date for the project/task
-
-3. **Comentario** (Custom long_text field)
-   - Custom field that contains notes and updates
-   - Used as the notes field in time entries
-
-4. **child_relations: Horas Invertidas** (Card relationship)
-   - Nested relationship pointing to "Horas PMs" pipe
+2. **title** (Standard field)
+   - Used as the project name in time entries
+3. **child_relations: Horas Invertidas** (Card relationship)
+   - Nested relationship pointing to "Horas PMs" pipe (305893317)
    - Each child card represents one time entry
-   - Child cards must have a "Horas" field (float) with the hours logged
+
+**Child Card (Time entry card in "Horas PMs" pipe):**
+1. **Fecha** (Custom text field)
+   - Date field in DD/MM/YYYY format (e.g., "12/11/2025")
+   - Tracks when the hours were logged
+2. **Horas** (Custom number field)
+   - Float value representing hours logged (e.g., 1.5)
+3. **Comentario** (Optional custom text field)
+   - Notes or description for the time entry
+4. **title** (Standard field)
+   - Used as fallback if Comentario is not available
 
 ### Query Parameters
 - `from`: Start date (ISO format)
 - `to`: End date (ISO format)  
+- `pmName`: Filter by specific PM name
+- `status`: Filter by status (complete or missing)
 - `source=sample`: Force use of sample data instead of Pipefy
 
 ### Authentication

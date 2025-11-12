@@ -149,26 +149,6 @@ export async function fetchTimeEntriesFromPipefy(from?: Date, to?: Date): Promis
       }
 
       const pmName = card.assignees[0].name;
-      
-      const dateField = card.fields?.find(f => f.name === 'Fecha');
-      let entryDate: Date | null = null;
-      
-      if (dateField?.date_value) {
-        entryDate = new Date(dateField.date_value);
-      } else if (dateField?.value) {
-        entryDate = new Date(dateField.value);
-      }
-
-      if (!entryDate || isNaN(entryDate.getTime())) {
-        cardsWithoutDate++;
-        continue;
-      }
-
-      if (from && entryDate < from) continue;
-      if (to && entryDate > to) continue;
-
-      const commentField = card.fields?.find(f => f.name === 'Comentario');
-      const notes = commentField?.value || '';
 
       const horasRelation = card.child_relations?.find(r => r.name === 'Horas Invertidas');
       
@@ -178,6 +158,26 @@ export async function fetchTimeEntriesFromPipefy(from?: Date, to?: Date): Promis
       }
 
       for (const childCard of horasRelation.cards) {
+        const childDateField = childCard.fields?.find(f => f.name === 'Fecha');
+        let entryDate: Date | null = null;
+        
+        if (childDateField?.value) {
+          const parts = childDateField.value.split('/');
+          if (parts.length === 3) {
+            const day = parseInt(parts[0], 10);
+            const month = parseInt(parts[1], 10) - 1;
+            const year = parseInt(parts[2], 10);
+            entryDate = new Date(year, month, day);
+          }
+        }
+
+        if (!entryDate || isNaN(entryDate.getTime())) {
+          cardsWithoutDate++;
+          continue;
+        }
+
+        if (from && entryDate < from) continue;
+        if (to && entryDate > to) continue;
         
         const horasField = childCard.fields?.find(f => f.name === 'Horas');
         let hours = 0;
@@ -190,8 +190,10 @@ export async function fetchTimeEntriesFromPipefy(from?: Date, to?: Date): Promis
 
         if (hours <= 0) continue;
 
-        const projectField = childCard.fields?.find(f => f.name === 'Proyecto' || f.name === 'Cliente');
-        const project = projectField?.value || card.title || 'Sin Proyecto';
+        const childCommentField = childCard.fields?.find(f => f.name === 'Comentario');
+        const notes = childCommentField?.value || childCard.title || '';
+        
+        const project = card.title || 'Sin Proyecto';
 
         timeEntries.push({
           id: `${card.id}-${childCard.id}`,
@@ -199,7 +201,7 @@ export async function fetchTimeEntriesFromPipefy(from?: Date, to?: Date): Promis
           date: entryDate,
           project,
           hours,
-          notes: notes || childCard.title,
+          notes,
           pipefyLink: `https://app.pipefy.com/pipes/${PIPE_ID}/cards/${card.id}`
         });
       }
