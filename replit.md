@@ -136,7 +136,42 @@ A PM is considered:
 - Responsive design (mobile, tablet, desktop)
 - Minimal purposeful animations
 
+## Asana Integration
+
+### How It Works
+The application now supports fetching real data from Asana:
+
+1. **Automatic Data Sync**: By default, the app fetches tasks from your Asana workspace
+2. **Fallback to Sample Data**: If Asana is unavailable or encounters an error, it falls back to sample data
+3. **Empty Results**: If Asana returns zero tasks (a valid result), the app shows an empty report
+4. **Custom Fields Support**: Looks for hours/time fields in Asana tasks (horas, hours, time, tiempo)
+5. **Default Hours**: If no time field is found, defaults to 8 hours per task
+
+### Data Mapping
+- **PM Name**: Task assignee name
+- **Date**: Task completion date (or modified date)
+- **Project**: First project associated with the task
+- **Hours**: Custom field value or default (8 hours)
+- **Notes**: Task notes/description
+
+### Query Parameters
+- `from`: Start date (ISO format)
+- `to`: End date (ISO format)  
+- `source=sample`: Force use of sample data instead of Asana
+
+### Setup Custom Fields in Asana
+For accurate hour tracking, create a custom field in your Asana project:
+1. Go to your Asana project
+2. Click "Customize" 
+3. Add a "Number" field named "Hours", "Horas", "Time", or "Tiempo"
+4. Set the value for each task
+
 ## Recent Changes
+- 2025-11-12: Asana integration added
+  - Real-time data fetching from Asana API
+  - Custom fields support for hours tracking
+  - Automatic fallback to sample data
+  - Query parameter to toggle data source
 - 2025-11-12: Initial MVP implementation
   - Complete schema design
   - Backend API with date filtering

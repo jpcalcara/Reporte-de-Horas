@@ -1,17 +1,29 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { fetchTimeEntriesFromAsana } from "./asana-integration";
 import type { TimeEntry, PMSummary, ReportSummary } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/report", async (req, res) => {
     try {
-      const { from, to } = req.query;
+      const { from, to, source } = req.query;
       
       const fromDate = from ? new Date(from as string) : undefined;
       const toDate = to ? new Date(to as string) : undefined;
 
-      const entries = await storage.getTimeEntriesByDateRange(fromDate, toDate);
+      let entries: TimeEntry[];
+
+      if (source === 'sample') {
+        entries = await storage.getTimeEntriesByDateRange(fromDate, toDate);
+      } else {
+        try {
+          entries = await fetchTimeEntriesFromAsana(fromDate, toDate);
+        } catch (asanaError) {
+          console.error('Error fetching from Asana, using sample data:', asanaError);
+          entries = await storage.getTimeEntriesByDateRange(fromDate, toDate);
+        }
+      }
 
       const pmMap = new Map<string, TimeEntry[]>();
       
