@@ -23,52 +23,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const fromDate = from ? new Date(from as string) : undefined;
       const toDate = to ? new Date(to as string) : undefined;
 
-      let entries: TimeEntry[];
+      let allEntries: TimeEntry[];
+      let filteredEntries: TimeEntry[];
 
       if (source === 'sample') {
-        entries = await storage.getTimeEntriesByDateRange(fromDate, toDate);
+        allEntries = await storage.getTimeEntriesByDateRange();
+        filteredEntries = await storage.getTimeEntriesByDateRange(fromDate, toDate);
       } else {
         try {
-          entries = await fetchTimeEntriesFromAsana(fromDate, toDate);
+          allEntries = await fetchTimeEntriesFromAsana();
+          filteredEntries = await fetchTimeEntriesFromAsana(fromDate, toDate);
         } catch (asanaError) {
           console.error('Error fetching from Asana, using sample data:', asanaError);
-          entries = await storage.getTimeEntriesByDateRange(fromDate, toDate);
+          allEntries = await storage.getTimeEntriesByDateRange();
+          filteredEntries = await storage.getTimeEntriesByDateRange(fromDate, toDate);
         }
       }
 
       if (pmName) {
-        entries = entries.filter(entry => entry.pmName === pmName as string);
+        allEntries = allEntries.filter(entry => entry.pmName === pmName as string);
+        filteredEntries = filteredEntries.filter(entry => entry.pmName === pmName as string);
       }
 
-      const pmMap = new Map<string, TimeEntry[]>();
+      const allPMs = new Set<string>();
+      const allPMEntriesMap = new Map<string, TimeEntry[]>();
+      const filteredPMEntriesMap = new Map<string, TimeEntry[]>();
       
-      entries.forEach(entry => {
-        const existing = pmMap.get(entry.pmName) || [];
+      allEntries.forEach(entry => {
+        allPMs.add(entry.pmName);
+        const existing = allPMEntriesMap.get(entry.pmName) || [];
         existing.push(entry);
-        pmMap.set(entry.pmName, existing);
+        allPMEntriesMap.set(entry.pmName, existing);
       });
 
-      const now = new Date();
-      const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+      filteredEntries.forEach(entry => {
+        const existing = filteredPMEntriesMap.get(entry.pmName) || [];
+        existing.push(entry);
+        filteredPMEntriesMap.set(entry.pmName, existing);
+      });
 
-      const pmSummaries: PMSummary[] = Array.from(pmMap.entries()).map(([pmName, pmEntries]) => {
-        const totalHours = pmEntries.reduce((sum, entry) => sum + entry.hours, 0);
-        const sortedEntries = pmEntries.sort((a, b) => 
+      const pmSummaries: PMSummary[] = Array.from(allPMs).map((currentPM) => {
+        const allPMEntries = allPMEntriesMap.get(currentPM) || [];
+        const filteredPMEntries = filteredPMEntriesMap.get(currentPM) || [];
+        
+        const totalHours = filteredPMEntries.reduce((sum, entry) => sum + entry.hours, 0);
+        
+        const sortedAllEntries = allPMEntries.sort((a, b) => 
           new Date(b.date).getTime() - new Date(a.date).getTime()
         );
-        const lastEntryDate = sortedEntries.length > 0 
-          ? new Date(sortedEntries[0].date)
+        
+        const sortedFilteredEntries = filteredPMEntries.sort((a, b) => 
+          new Date(b.date).getTime() - new Date(a.date).getTime()
+        );
+        
+        const lastEntryDate = sortedAllEntries.length > 0 
+          ? new Date(sortedAllEntries[0].date)
           : null;
         
-        const status: "complete" | "missing" = 
-          lastEntryDate && lastEntryDate >= yesterday ? "complete" : "missing";
+        let pmStatus: "complete" | "missing";
+        if (fromDate || toDate) {
+          pmStatus = filteredPMEntries.length > 0 ? "complete" : "missing";
+        } else {
+          const now = new Date();
+          const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+          pmStatus = lastEntryDate && lastEntryDate >= yesterday ? "complete" : "missing";
+        }
 
         return {
-          pmName,
+          pmName: currentPM,
           totalHours,
           lastEntryDate,
-          status,
-          entries: sortedEntries,
+          status: pmStatus,
+          entries: sortedFilteredEntries,
         };
       });
 
@@ -81,9 +107,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         filteredSummaries = pmSummaries.filter(pm => pm.status === 'missing');
       }
 
-      const totalHours = entries.reduce((sum, entry) => sum + entry.hours, 0);
-      const activePMs = pmSummaries.length;
-      const missingEntries = pmSummaries.filter(pm => pm.status === "missing").length;
+      const totalHours = filteredSummaries.reduce((sum, pm) => sum + pm.totalHours, 0);
+      const activePMs = filteredSummaries.filter(pm => pm.totalHours > 0).length;
+      const missingEntries = filteredSummaries.filter(pm => pm.status === "missing").length;
 
       const summary: ReportSummary = {
         totalHours,
@@ -91,9 +117,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         missingEntries,
       };
 
+      const allPMNames = Array.from(allPMs).sort();
+
       res.json({
         summary,
         pmSummaries: filteredSummaries,
+        availablePMs: allPMNames,
       });
     } catch (error) {
       console.error("Error fetching report:", error);
