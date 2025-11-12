@@ -10,7 +10,7 @@ import { LoadingState } from "@/components/loading-state";
 import { Button } from "@/components/ui/button";
 import { exportToExcel, exportToPDF } from "@/lib/export";
 import type { PMSummary, ReportSummary } from "@shared/schema";
-import wiseCxLogo from "@assets/wisecx-logo-colored.png";
+import wiseCxLogo from "@assets/wisecx-logo.svg";
 
 const getYesterday = () => {
   const yesterday = new Date();
@@ -114,7 +114,7 @@ export default function Home() {
     <div className="min-h-screen bg-background">
       <header className="h-16 border-b border-border bg-card flex items-center justify-between px-6">
         <div className="flex items-center gap-4">
-          <img src={wiseCxLogo} alt="WiseCX Logo" className="h-10" data-testid="img-wisecx-logo" />
+          <img src={wiseCxLogo} alt="WiseCX Logo" className="h-10 [&_path]:fill-primary" data-testid="img-wisecx-logo" style={{ filter: 'brightness(0) saturate(100%) invert(8%) sepia(96%) saturate(5495%) hue-rotate(265deg) brightness(88%) contrast(117%)' }} />
           <div className="h-8 w-px bg-border"></div>
           <div className="flex items-center gap-3">
             <Clock className="h-5 w-5 text-primary" />
@@ -130,6 +130,7 @@ export default function Home() {
               size="sm"
               onClick={() => exportToExcel(reportData.summary, reportData.pmSummaries, appliedFilters)}
               data-testid="button-export-excel"
+              className="border-2 border-green-600 hover:bg-green-50 dark:hover:bg-green-950"
             >
               <FileSpreadsheet className="h-4 w-4 mr-2" />
               Exportar Excel
@@ -139,6 +140,7 @@ export default function Home() {
               size="sm"
               onClick={() => exportToPDF(reportData.summary, reportData.pmSummaries, appliedFilters)}
               data-testid="button-export-pdf"
+              className="border-2 border-red-600 hover:bg-red-50 dark:hover:bg-red-950"
             >
               <FileDown className="h-4 w-4 mr-2" />
               Exportar PDF
