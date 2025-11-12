@@ -34,7 +34,7 @@ export function DetailTable({ entries }: DetailTableProps) {
               Notas
             </TableHead>
             <TableHead className="text-xs font-medium uppercase tracking-wide">
-              Link Asana
+              Link Pipefy
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -54,16 +54,16 @@ export function DetailTable({ entries }: DetailTableProps) {
                 {entry.notes || "—"}
               </TableCell>
               <TableCell className="text-sm px-4 py-3">
-                {entry.asanaLink ? (
+                {entry.pipefyLink ? (
                   <a 
-                    href={entry.asanaLink} 
+                    href={entry.pipefyLink} 
                     target="_blank" 
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-primary hover:underline"
-                    data-testid={`link-asana-${entry.id}`}
+                    data-testid={`link-pipefy-${entry.id}`}
                   >
                     <ExternalLink className="h-4 w-4" />
-                    Ver tarea
+                    Ver tarjeta
                   </a>
                 ) : (
                   "—"

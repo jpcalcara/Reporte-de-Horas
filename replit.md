@@ -121,7 +121,8 @@ Help teams quickly identify:
   - storage.ts               # Storage interface + DBStorage implementation
   - db.ts                    # PostgreSQL database connection
   - routes.ts                # API endpoints
-  - asana.ts                 # Asana integration
+  - pipefy-integration.ts    # Pipefy GraphQL API integration
+  - asana-integration.ts     # Legacy Asana integration (deprecated)
   
 /shared
   - schema.ts                # TypeScript types/schemas + Drizzle models
@@ -193,41 +194,52 @@ A PM is considered:
 - Responsive design (mobile, tablet, desktop)
 - Minimal purposeful animations
 
-## Asana Integration
+## Pipefy Integration
 
 ### How It Works
-The application fetches real-time data from a specific Asana project:
+The application fetches real-time data from a specific Pipefy pipe using GraphQL API:
 
-1. **Specific Project**: Only fetches data from the project "Status Proyectos Imple Técnica"
-2. **Automatic Data Sync**: By default, the app fetches tasks from this project
-3. **Fallback to Sample Data**: If Asana is unavailable or encounters an error, it falls back to sample data
-4. **Hours Validation**: Only includes tasks that have hours registered (skips tasks with 0 hours)
-5. **Client Tracking**: Uses the "ID Cliente" field to identify which client each task belongs to
+1. **Specific Pipe**: Only fetches data from pipe 302700898
+2. **Automatic Data Sync**: By default, the app fetches cards from this pipe
+3. **Fallback to Sample Data**: If Pipefy is unavailable or encounters an error, it falls back to sample data
+4. **Hours Validation**: Only includes entries that have hours registered (skips entries with 0 hours)
+5. **Child Relations**: Uses nested "Horas Invertidas" relationship to extract individual time entries
 
 ### Data Mapping
-- **PM Name**: Task assignee name
-- **Date**: Task completion date (or modified date)
-- **Project**: Value from "ID Cliente" custom field (or "Sin Cliente" if not set)
-- **Hours**: Value from "Tiempo Invertido (PMs)" custom field
-- **Notes**: Task notes/description
-- **Asana Link**: Direct URL to the task in Asana (task.permalink_url)
+- **PM Name**: Card assignee name (first assignee in the assignees array)
+- **Date**: "Fecha" custom field (date field)
+- **Project**: Value from "Proyecto" or "Cliente" field in child card, or parent card title if not available
+- **Hours**: "Horas" field value from each child card in "Horas Invertidas" relation (float_value)
+- **Notes**: "Comentario" custom field (long_text) from parent card, or child card title
+- **Pipefy Link**: Direct URL to the card in Pipefy (https://app.pipefy.com/pipes/{PIPE_ID}/cards/{CARD_ID})
 
-### Required Custom Fields in Asana
-The integration requires these specific custom fields in your Asana project:
+### Required Fields in Pipefy
+The integration requires these specific fields in your Pipefy pipe:
 
-1. **Tiempo Invertido (PMs)** (Number field)
-   - This field stores the hours logged by each PM
-   - Only tasks with hours > 0 will be included in reports
+1. **assignees** (Standard field)
+   - Standard card field that tracks who is assigned to the card
+   - First assignee is used as the PM name
 
-2. **ID Cliente** (Text or Dropdown field)
-   - This field identifies which client the task belongs to
-   - Used as the "Project" identifier in reports
-   - Tasks without this field will show as "Sin Cliente"
+2. **Fecha** (Custom date field)
+   - Custom field of type date
+   - Tracks the start or reference date for the project/task
+
+3. **Comentario** (Custom long_text field)
+   - Custom field that contains notes and updates
+   - Used as the notes field in time entries
+
+4. **child_relations: Horas Invertidas** (Card relationship)
+   - Nested relationship pointing to "Horas PMs" pipe
+   - Each child card represents one time entry
+   - Child cards must have a "Horas" field (float) with the hours logged
 
 ### Query Parameters
 - `from`: Start date (ISO format)
 - `to`: End date (ISO format)  
-- `source=sample`: Force use of sample data instead of Asana
+- `source=sample`: Force use of sample data instead of Pipefy
+
+### Authentication
+Uses Personal Access Token stored in PIPEFY_TOKEN environment variable. Token can be generated at https://app.pipefy.com/tokens.
 
 ## Recent Changes
 
@@ -254,10 +266,10 @@ The integration requires these specific custom fields in your Asana project:
   - Automatically sets date range for selected quarter
   - "Personalizado" option for custom date ranges
   
-- **Asana Task Links**: Enhanced detail table with direct links
-  - Added "Link Asana" column to detail tables
-  - Clickable links to individual tasks in Asana
-  - Quick access to task details from the report
+- **Pipefy Card Links**: Enhanced detail table with direct links
+  - Added "Link Pipefy" column to detail tables
+  - Clickable links to individual cards in Pipefy
+  - Quick access to card details from the report
   
 - **UI Text Updates**: Improved button labels
   - Changed "Aplicar Filtros" to "Buscar" for clarity
@@ -293,11 +305,19 @@ The integration requires these specific custom fields in your Asana project:
   - Summary metrics now calculated from filtered datasets
   - Status determination uses filtered entries when date range is active
 
-### 2025-11-12: Asana Integration
-- Real-time data fetching from Asana API
-- Custom fields support for hours tracking
-- Automatic fallback to sample data
-- Query parameter to toggle data source
+### 2025-11-12: Pipefy Integration
+- **Migrated from Asana to Pipefy**: Complete integration overhaul
+  - Real-time data fetching from Pipefy GraphQL API
+  - Support for nested child relations to extract time entries
+  - Custom fields support for hours tracking (Fecha, Comentario, Horas)
+  - Automatic fallback to sample data
+  - Query parameter to toggle data source
+  - Personal Access Token authentication (PIPEFY_TOKEN)
+  
+- **Data Structure**: Adapted to Pipefy's card-based model
+  - Parent cards represent projects/tasks
+  - Child cards in "Horas Invertidas" relation represent individual time entries
+  - Each child card contains hours logged and project information
 
 ### 2025-11-12: Initial MVP Implementation
 - Complete schema design

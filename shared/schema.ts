@@ -11,6 +11,7 @@ export const timeEntries = pgTable("time_entries", {
   hours: integer("hours").notNull(),
   notes: text("notes"),
   asanaLink: text("asana_link"),
+  pipefyLink: text("pipefy_link"),
 });
 
 export const insertTimeEntrySchema = createInsertSchema(timeEntries).omit({

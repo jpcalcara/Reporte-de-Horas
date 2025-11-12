@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { fetchTimeEntriesFromAsana } from "./asana-integration";
+import { fetchTimeEntriesFromPipefy } from "./pipefy-integration";
 import type { TimeEntry, PMSummary, ReportSummary } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -31,10 +31,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         filteredEntries = await storage.getTimeEntriesByDateRange(fromDate, toDate);
       } else {
         try {
-          allEntries = await fetchTimeEntriesFromAsana();
-          filteredEntries = await fetchTimeEntriesFromAsana(fromDate, toDate);
-        } catch (asanaError) {
-          console.error('Error fetching from Asana, using sample data:', asanaError);
+          allEntries = await fetchTimeEntriesFromPipefy();
+          filteredEntries = await fetchTimeEntriesFromPipefy(fromDate, toDate);
+        } catch (pipefyError) {
+          console.error('Error fetching from Pipefy, using sample data:', pipefyError);
           allEntries = await storage.getTimeEntriesByDateRange();
           filteredEntries = await storage.getTimeEntriesByDateRange(fromDate, toDate);
         }
