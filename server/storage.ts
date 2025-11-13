@@ -562,11 +562,13 @@ export class DBStorage implements IStorage {
   }
 
   async bulkReplaceAllEntries(entries: InsertTimeEntry[]): Promise<number> {
-    await db.delete(timeEntries);
-    if (entries.length > 0) {
-      await db.insert(timeEntries).values(entries);
-    }
-    return entries.length;
+    return await db.transaction(async (tx) => {
+      await tx.delete(timeEntries);
+      if (entries.length > 0) {
+        await tx.insert(timeEntries).values(entries);
+      }
+      return entries.length;
+    });
   }
 }
 

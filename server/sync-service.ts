@@ -21,7 +21,8 @@ export async function syncPipefyToDatabase(): Promise<{ success: boolean; entrie
     
     if (pipefyEntries.length === 0) {
       console.log('⚠️  No entries fetched from Pipefy, skipping sync to preserve existing data');
-      return { success: false, entriesCount: 0, error: 'No entries fetched from Pipefy' };
+      lastSyncTime = new Date();
+      return { success: true, entriesCount: 0, error: 'No entries fetched from Pipefy - preserved existing cache' };
     }
     
     const entriesToInsert = pipefyEntries.map(entry => ({
