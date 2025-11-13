@@ -43,7 +43,7 @@ This design ensures data freshness while maintaining fast response times and sys
 ## External Dependencies
 
 -   **PostgreSQL**: Primary database for persistent storage and caching, managed by Drizzle ORM.
--   **Pipefy GraphQL API**: Real-time data source for time entries from specific Pipefy pipes (pipe 302700898 and child pipe 305893317). Requires a Personal Access Token (PIPEFY_TOKEN) for authentication.
+-   **Pipefy GraphQL API**: Data source for time entries from pipe 302700898 with child relation "Horas Invertidas". Uses `created_at` field from child cards to capture the actual date when hours were registered. Requires a Personal Access Token (PIPEFY_TOKEN) for authentication.
 -   **xlsx library**: Used for exporting data to Excel (.xlsx) format.
 -   **jsPDF with autotable**: Used for exporting data to PDF format.
 -   **React**: Frontend JavaScript library.

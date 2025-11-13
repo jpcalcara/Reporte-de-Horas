@@ -20,6 +20,7 @@ interface PipefyCard {
     cards: Array<{
       id: string;
       title: string;
+      created_at: string;
       fields: Array<{
         name: string;
         value?: string;
@@ -91,6 +92,7 @@ async function fetchAllCards(): Promise<PipefyCard[]> {
                 cards {
                   id
                   title
+                  created_at
                   fields {
                     name
                     value
@@ -158,17 +160,10 @@ export async function fetchTimeEntriesFromPipefy(from?: Date, to?: Date): Promis
       }
 
       for (const childCard of horasRelation.cards) {
-        const childDateField = childCard.fields?.find(f => f.name === 'Fecha');
         let entryDate: Date | null = null;
         
-        if (childDateField?.value) {
-          const parts = childDateField.value.split('/');
-          if (parts.length === 3) {
-            const day = parseInt(parts[0], 10);
-            const month = parseInt(parts[1], 10) - 1;
-            const year = parseInt(parts[2], 10);
-            entryDate = new Date(year, month, day);
-          }
+        if (childCard.created_at) {
+          entryDate = new Date(childCard.created_at);
         }
 
         if (!entryDate || isNaN(entryDate.getTime())) {
