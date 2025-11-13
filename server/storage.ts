@@ -32,6 +32,8 @@ export class MemStorage implements IStorage {
         project: "Proyecto Alpha",
         hours: 8,
         notes: "Desarrollo de dashboard principal",
+        pipefyLink: null,
+        pipefyLink: null,
       },
       {
         pmName: "María González",
@@ -39,6 +41,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Alpha",
         hours: 7,
         notes: "Integración de API",
+        pipefyLink: null,
       },
       {
         pmName: "María González",
@@ -46,6 +49,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Beta",
         hours: 6,
         notes: "Reuniones de planificación",
+        pipefyLink: null,
       },
       {
         pmName: "María González",
@@ -53,6 +57,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Alpha",
         hours: 8,
         notes: "Testing y corrección de bugs",
+        pipefyLink: null,
       },
       {
         pmName: "María González",
@@ -60,6 +65,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Beta",
         hours: 7,
         notes: "Documentación técnica",
+        pipefyLink: null,
       },
       {
         pmName: "María González",
@@ -67,6 +73,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Alpha",
         hours: 8,
         notes: "Deploy a producción",
+        pipefyLink: null,
       },
 
       // Carlos Ruiz - Complete
@@ -76,6 +83,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Gamma",
         hours: 8,
         notes: "Análisis de requerimientos",
+        pipefyLink: null,
       },
       {
         pmName: "Carlos Ruiz",
@@ -83,6 +91,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Gamma",
         hours: 9,
         notes: "Diseño de arquitectura",
+        pipefyLink: null,
       },
       {
         pmName: "Carlos Ruiz",
@@ -90,6 +99,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Delta",
         hours: 7,
         notes: "Code review",
+        pipefyLink: null,
       },
       {
         pmName: "Carlos Ruiz",
@@ -97,6 +107,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Gamma",
         hours: 8,
         notes: "Implementación de features",
+        pipefyLink: null,
       },
       {
         pmName: "Carlos Ruiz",
@@ -104,6 +115,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Gamma",
         hours: 6,
         notes: "Testing automatizado",
+        pipefyLink: null,
       },
       {
         pmName: "Carlos Ruiz",
@@ -111,6 +123,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Delta",
         hours: 8,
         notes: "Optimización de performance",
+        pipefyLink: null,
       },
 
       // Ana Martínez - Missing entries (último registro hace 3 días)
@@ -120,6 +133,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Epsilon",
         hours: 8,
         notes: "Desarrollo frontend",
+        pipefyLink: null,
       },
       {
         pmName: "Ana Martínez",
@@ -127,6 +141,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Epsilon",
         hours: 7,
         notes: "Integración con backend",
+        pipefyLink: null,
       },
       {
         pmName: "Ana Martínez",
@@ -134,6 +149,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Zeta",
         hours: 9,
         notes: "Diseño de componentes",
+        pipefyLink: null,
       },
 
       // Luis Fernández - Complete
@@ -143,6 +159,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Eta",
         hours: 7,
         notes: "Setup de infraestructura",
+        pipefyLink: null,
       },
       {
         pmName: "Luis Fernández",
@@ -150,6 +167,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Eta",
         hours: 8,
         notes: "Configuración de CI/CD",
+        pipefyLink: null,
       },
       {
         pmName: "Luis Fernández",
@@ -157,6 +175,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Theta",
         hours: 8,
         notes: "Migración de base de datos",
+        pipefyLink: null,
       },
       {
         pmName: "Luis Fernández",
@@ -164,6 +183,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Eta",
         hours: 7,
         notes: "Monitoreo y alertas",
+        pipefyLink: null,
       },
       {
         pmName: "Luis Fernández",
@@ -171,6 +191,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Theta",
         hours: 8,
         notes: "Backup y recovery",
+        pipefyLink: null,
       },
       {
         pmName: "Luis Fernández",
@@ -178,6 +199,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Eta",
         hours: 9,
         notes: "Optimización de queries",
+        pipefyLink: null,
       },
 
       // Patricia Sánchez - Missing entries (último registro hace 2 días)
@@ -187,6 +209,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Iota",
         hours: 8,
         notes: "Análisis de datos",
+        pipefyLink: null,
       },
       {
         pmName: "Patricia Sánchez",
@@ -194,6 +217,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Iota",
         hours: 7,
         notes: "Creación de dashboards",
+        pipefyLink: null,
       },
       {
         pmName: "Patricia Sánchez",
@@ -201,6 +225,7 @@ export class MemStorage implements IStorage {
         project: "Proyecto Kappa",
         hours: 8,
         notes: "Reportes ejecutivos",
+        pipefyLink: null,
       },
     ];
 
@@ -325,6 +350,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Alpha",
         hours: 8,
         notes: "Desarrollo de dashboard principal",
+        pipefyLink: null,
       },
       {
         pmName: "María González",
@@ -332,6 +358,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Alpha",
         hours: 7,
         notes: "Integración de API",
+        pipefyLink: null,
       },
       {
         pmName: "María González",
@@ -339,6 +366,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Beta",
         hours: 6,
         notes: "Reuniones de planificación",
+        pipefyLink: null,
       },
       {
         pmName: "María González",
@@ -346,6 +374,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Alpha",
         hours: 8,
         notes: "Testing y corrección de bugs",
+        pipefyLink: null,
       },
       {
         pmName: "María González",
@@ -353,6 +382,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Beta",
         hours: 7,
         notes: "Documentación técnica",
+        pipefyLink: null,
       },
       {
         pmName: "María González",
@@ -360,6 +390,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Alpha",
         hours: 8,
         notes: "Deploy a producción",
+        pipefyLink: null,
       },
       {
         pmName: "Carlos Ruiz",
@@ -367,6 +398,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Gamma",
         hours: 8,
         notes: "Análisis de requerimientos",
+        pipefyLink: null,
       },
       {
         pmName: "Carlos Ruiz",
@@ -374,6 +406,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Gamma",
         hours: 9,
         notes: "Diseño de arquitectura",
+        pipefyLink: null,
       },
       {
         pmName: "Carlos Ruiz",
@@ -381,6 +414,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Delta",
         hours: 7,
         notes: "Code review",
+        pipefyLink: null,
       },
       {
         pmName: "Carlos Ruiz",
@@ -388,6 +422,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Gamma",
         hours: 8,
         notes: "Implementación de features",
+        pipefyLink: null,
       },
       {
         pmName: "Carlos Ruiz",
@@ -395,6 +430,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Gamma",
         hours: 6,
         notes: "Testing automatizado",
+        pipefyLink: null,
       },
       {
         pmName: "Carlos Ruiz",
@@ -402,6 +438,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Delta",
         hours: 8,
         notes: "Optimización de performance",
+        pipefyLink: null,
       },
       {
         pmName: "Ana Martínez",
@@ -409,6 +446,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Epsilon",
         hours: 8,
         notes: "Desarrollo frontend",
+        pipefyLink: null,
       },
       {
         pmName: "Ana Martínez",
@@ -416,6 +454,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Epsilon",
         hours: 7,
         notes: "Integración con backend",
+        pipefyLink: null,
       },
       {
         pmName: "Ana Martínez",
@@ -423,6 +462,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Zeta",
         hours: 9,
         notes: "Diseño de componentes",
+        pipefyLink: null,
       },
       {
         pmName: "Luis Fernández",
@@ -430,6 +470,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Eta",
         hours: 7,
         notes: "Setup de infraestructura",
+        pipefyLink: null,
       },
       {
         pmName: "Luis Fernández",
@@ -437,6 +478,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Eta",
         hours: 8,
         notes: "Configuración de CI/CD",
+        pipefyLink: null,
       },
       {
         pmName: "Luis Fernández",
@@ -444,6 +486,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Theta",
         hours: 8,
         notes: "Migración de base de datos",
+        pipefyLink: null,
       },
       {
         pmName: "Luis Fernández",
@@ -451,6 +494,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Eta",
         hours: 7,
         notes: "Monitoreo y alertas",
+        pipefyLink: null,
       },
       {
         pmName: "Luis Fernández",
@@ -458,6 +502,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Theta",
         hours: 8,
         notes: "Backup y recovery",
+        pipefyLink: null,
       },
       {
         pmName: "Luis Fernández",
@@ -465,6 +510,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Eta",
         hours: 9,
         notes: "Optimización de queries",
+        pipefyLink: null,
       },
       {
         pmName: "Patricia Sánchez",
@@ -472,6 +518,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Iota",
         hours: 8,
         notes: "Análisis de datos",
+        pipefyLink: null,
       },
       {
         pmName: "Patricia Sánchez",
@@ -479,6 +526,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Iota",
         hours: 7,
         notes: "Creación de dashboards",
+        pipefyLink: null,
       },
       {
         pmName: "Patricia Sánchez",
@@ -486,6 +534,7 @@ export class DBStorage implements IStorage {
         project: "Proyecto Kappa",
         hours: 8,
         notes: "Reportes ejecutivos",
+        pipefyLink: null,
       },
     ];
 

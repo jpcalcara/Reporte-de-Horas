@@ -10,7 +10,6 @@ export const timeEntries = pgTable("time_entries", {
   project: text("project").notNull(),
   hours: integer("hours").notNull(),
   notes: text("notes"),
-  asanaLink: text("asana_link"),
   pipefyLink: text("pipefy_link"),
 });
 
