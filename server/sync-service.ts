@@ -19,21 +19,22 @@ export async function syncPipefyToDatabase(): Promise<{ success: boolean; entrie
     const pipefyEntries = await fetchTimeEntriesFromPipefy();
     console.log(`📥 Fetched ${pipefyEntries.length} entries from Pipefy`);
     
-    await storage.clearAllData();
-    console.log('🗑️  Cleared existing database entries');
-    
-    let insertedCount = 0;
-    for (const entry of pipefyEntries) {
-      await storage.createTimeEntry({
-        pmName: entry.pmName,
-        date: entry.date,
-        project: entry.project,
-        hours: entry.hours,
-        notes: entry.notes,
-        pipefyLink: entry.pipefyLink,
-      });
-      insertedCount++;
+    if (pipefyEntries.length === 0) {
+      console.log('⚠️  No entries fetched from Pipefy, skipping sync to preserve existing data');
+      return { success: false, entriesCount: 0, error: 'No entries fetched from Pipefy' };
     }
+    
+    const entriesToInsert = pipefyEntries.map(entry => ({
+      pmName: entry.pmName,
+      date: entry.date,
+      project: entry.project,
+      hours: entry.hours,
+      notes: entry.notes,
+      pipefyLink: entry.pipefyLink,
+    }));
+    
+    const insertedCount = await storage.bulkReplaceAllEntries(entriesToInsert);
+    console.log(`💾 Bulk replaced ${insertedCount} entries in database`);
     
     lastSyncTime = new Date();
     console.log(`✅ Sync completed: ${insertedCount} entries saved to PostgreSQL`);
@@ -48,7 +49,7 @@ export async function syncPipefyToDatabase(): Promise<{ success: boolean; entrie
   }
 }
 
-export function startAutoSync(intervalMinutes: number = 10) {
+export async function startAutoSync(intervalMinutes: number = 10): Promise<void> {
   if (syncInterval) {
     console.log('Auto-sync already running');
     return;
@@ -56,7 +57,22 @@ export function startAutoSync(intervalMinutes: number = 10) {
 
   console.log(`🚀 Starting auto-sync every ${intervalMinutes} minutes`);
   
-  syncPipefyToDatabase();
+  let retries = 0;
+  const maxRetries = 3;
+  
+  while (retries < maxRetries) {
+    const result = await syncPipefyToDatabase();
+    if (result.success) {
+      break;
+    }
+    retries++;
+    if (retries < maxRetries) {
+      console.log(`⚠️  Sync attempt ${retries} failed, retrying in 5 seconds...`);
+      await new Promise(resolve => setTimeout(resolve, 5000));
+    } else {
+      throw new Error(`Failed to sync data after ${maxRetries} attempts. Cannot start server without cache.`);
+    }
+  }
   
   syncInterval = setInterval(() => {
     syncPipefyToDatabase();

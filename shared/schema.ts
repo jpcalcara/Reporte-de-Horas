@@ -1,4 +1,4 @@
-import { pgTable, text, varchar, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, real, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
@@ -8,7 +8,7 @@ export const timeEntries = pgTable("time_entries", {
   pmName: text("pm_name").notNull(),
   date: timestamp("date").notNull(),
   project: text("project").notNull(),
-  hours: integer("hours").notNull(),
+  hours: real("hours").notNull(),
   notes: text("notes"),
   pipefyLink: text("pipefy_link"),
 });

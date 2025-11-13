@@ -257,13 +257,17 @@ Uses Personal Access Token stored in PIPEFY_TOKEN environment variable. Token ca
   - Ensures users always see the most up-to-date data
   - Positioned centrally for easy access during standups
 
-### 2025-11-13: Data Flow Architecture Clarified
-- **Real-time Pipefy Integration**: Frontend consumes data directly from Pipefy GraphQL API
-  - No automatic refresh interval - data updates on demand
-  - Each "Buscar" click fetches fresh data from Pipefy (617+ time entries)
-  - Sync button provides explicit manual refresh option
-  - PostgreSQL database used only for sample data and fallback
-- **Data Freshness**: Every query to /api/report fetches live data from Pipefy
+### 2025-11-13: Intelligent Cache Implementation
+- **PostgreSQL Cache**: Implemented smart caching system for optimal performance
+  - **Automatic sync every 10 minutes**: Background job syncs Pipefy → PostgreSQL
+  - **Manual sync button**: Users can trigger immediate sync via UI button
+  - **Cache-first architecture**: /api/report reads from PostgreSQL for fast response times
+  - **653+ time entries** cached in database
+- **Sync endpoints**: 
+  - POST /api/sync: Force manual synchronization
+  - GET /api/sync/status: Check last sync time
+- **Schema optimized**: Only essential fields stored (pmName, date, project, hours, notes, pipefyLink)
+- **Decimal hours support**: Changed hours field from integer to real for 0.5, 1.5 hour entries
 
 ### 2025-11-12: Default Date to Yesterday
 - **Default Date Behavior**: Application now defaults to showing previous day's records

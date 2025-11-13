@@ -10,6 +10,7 @@ export interface IStorage {
   createTimeEntry(entry: InsertTimeEntry): Promise<TimeEntry>;
   seedSampleData(): Promise<void>;
   clearAllData(): Promise<void>;
+  bulkReplaceAllEntries(entries: InsertTimeEntry[]): Promise<number>;
 }
 
 export class MemStorage implements IStorage {
@@ -295,6 +296,21 @@ export class MemStorage implements IStorage {
   async clearAllData(): Promise<void> {
     this.timeEntries.clear();
   }
+
+  async bulkReplaceAllEntries(entries: InsertTimeEntry[]): Promise<number> {
+    this.timeEntries.clear();
+    for (const entry of entries) {
+      const id = randomUUID();
+      const timeEntry: TimeEntry = {
+        ...entry,
+        id,
+        notes: entry.notes ?? null,
+        pipefyLink: entry.pipefyLink ?? null,
+      };
+      this.timeEntries.set(id, timeEntry);
+    }
+    return entries.length;
+  }
 }
 
 export class DBStorage implements IStorage {
@@ -543,6 +559,14 @@ export class DBStorage implements IStorage {
     ];
 
     await db.insert(timeEntries).values(sampleEntries);
+  }
+
+  async bulkReplaceAllEntries(entries: InsertTimeEntry[]): Promise<number> {
+    await db.delete(timeEntries);
+    if (entries.length > 0) {
+      await db.insert(timeEntries).values(entries);
+    }
+    return entries.length;
   }
 }
 

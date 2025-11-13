@@ -48,7 +48,7 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  startAutoSync(10);
+  await startAutoSync(10);
   
   const server = await registerRoutes(app);
 
