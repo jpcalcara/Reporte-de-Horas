@@ -202,6 +202,7 @@ export async function fetchTimeEntriesFromPipefy(from?: Date, to?: Date): Promis
           project,
           hours,
           notes,
+          asanaLink: null,
           pipefyLink: `https://app.pipefy.com/pipes/${PIPE_ID}/cards/${card.id}`
         });
       }

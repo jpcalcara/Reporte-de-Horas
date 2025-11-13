@@ -18,6 +18,7 @@ Help teams quickly identify:
    - **Defaults to previous day**: Application automatically loads with yesterday's date pre-populated
    - Clear and apply filter buttons
    - Instant query on filter application
+   - **Sync button**: Small refresh button next to title for manual data synchronization from Pipefy
 
 2. **Summary Metrics Dashboard**
    - Total hours across all PMs
@@ -248,6 +249,21 @@ The integration requires these specific fields in your Pipefy pipe:
 Uses Personal Access Token stored in PIPEFY_TOKEN environment variable. Token can be generated at https://app.pipefy.com/tokens.
 
 ## Recent Changes
+
+### 2025-11-13: Manual Sync Button Added
+- **Sync Button**: Added small refresh icon button in header next to title
+  - Manually triggers data refresh from Pipefy
+  - Shows spinning animation while loading
+  - Ensures users always see the most up-to-date data
+  - Positioned centrally for easy access during standups
+
+### 2025-11-13: Data Flow Architecture Clarified
+- **Real-time Pipefy Integration**: Frontend consumes data directly from Pipefy GraphQL API
+  - No automatic refresh interval - data updates on demand
+  - Each "Buscar" click fetches fresh data from Pipefy (617+ time entries)
+  - Sync button provides explicit manual refresh option
+  - PostgreSQL database used only for sample data and fallback
+- **Data Freshness**: Every query to /api/report fetches live data from Pipefy
 
 ### 2025-11-12: Default Date to Yesterday
 - **Default Date Behavior**: Application now defaults to showing previous day's records

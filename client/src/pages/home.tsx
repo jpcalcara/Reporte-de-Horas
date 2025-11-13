@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Clock, FileDown, FileSpreadsheet } from "lucide-react";
+import { Clock, FileDown, FileSpreadsheet, RefreshCw } from "lucide-react";
 import { FilterPanel } from "@/components/filter-panel";
 import { SummaryCards } from "@/components/summary-cards";
 import { PMSummaryTable } from "@/components/pm-summary-table";
@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/empty-state";
 import { LoadingState } from "@/components/loading-state";
 import { Button } from "@/components/ui/button";
 import { exportToExcel, exportToPDF } from "@/lib/export";
+import { queryClient } from "@/lib/queryClient";
 import type { PMSummary, ReportSummary } from "@shared/schema";
 import wiseCxLogo from "@assets/wisecx-logo.svg";
 
@@ -110,6 +111,10 @@ export default function Home() {
     });
   };
 
+  const handleSync = () => {
+    queryClient.invalidateQueries({ queryKey: [apiUrl] });
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <header className="h-16 border-b border-border bg-card flex items-center px-6">
@@ -121,6 +126,17 @@ export default function Home() {
           <h1 className="text-2xl font-semibold text-foreground">
             Reporte de Horas
           </h1>
+          <Button
+            size="icon"
+            variant="ghost"
+            onClick={handleSync}
+            disabled={isLoading}
+            data-testid="button-sync"
+            className="h-8 w-8"
+            title="Sincronizar datos desde Pipefy"
+          >
+            <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+          </Button>
         </div>
         {reportData && reportData.pmSummaries.length > 0 && (
           <div className="flex gap-2">
