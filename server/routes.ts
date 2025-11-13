@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { fetchTimeEntriesFromPipefy } from "./pipefy-integration";
+import { syncPipefyToDatabase, getLastSyncTime } from "./sync-service";
 import type { TimeEntry, PMSummary, ReportSummary } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -16,9 +16,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/sync", async (req, res) => {
+    try {
+      console.log('📡 Manual sync triggered from frontend');
+      const result = await syncPipefyToDatabase();
+      res.json(result);
+    } catch (error) {
+      console.error("Error during manual sync:", error);
+      res.status(500).json({ 
+        success: false, 
+        entriesCount: 0,
+        error: "Error al sincronizar datos desde Pipefy" 
+      });
+    }
+  });
+
+  app.get("/api/sync/status", async (req, res) => {
+    try {
+      const lastSync = getLastSyncTime();
+      res.json({
+        lastSyncTime: lastSync,
+        hasData: lastSync !== null
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Error al obtener estado de sincronización" });
+    }
+  });
+
   app.get("/api/report", async (req, res) => {
     try {
-      const { from, to, source, pmName, status } = req.query;
+      const { from, to, pmName, status } = req.query;
       
       const fromDate = from ? new Date(from as string) : undefined;
       const toDate = to ? new Date(to as string) : undefined;
@@ -26,19 +53,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let allEntries: TimeEntry[];
       let filteredEntries: TimeEntry[];
 
-      if (source === 'sample') {
-        allEntries = await storage.getTimeEntriesByDateRange();
-        filteredEntries = await storage.getTimeEntriesByDateRange(fromDate, toDate);
-      } else {
-        try {
-          allEntries = await fetchTimeEntriesFromPipefy();
-          filteredEntries = await fetchTimeEntriesFromPipefy(fromDate, toDate);
-        } catch (pipefyError) {
-          console.error('Error fetching from Pipefy, using sample data:', pipefyError);
-          allEntries = await storage.getTimeEntriesByDateRange();
-          filteredEntries = await storage.getTimeEntriesByDateRange(fromDate, toDate);
-        }
-      }
+      allEntries = await storage.getTimeEntriesByDateRange();
+      filteredEntries = await storage.getTimeEntriesByDateRange(fromDate, toDate);
 
       if (pmName) {
         allEntries = allEntries.filter(entry => entry.pmName === pmName as string);

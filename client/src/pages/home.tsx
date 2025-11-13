@@ -111,8 +111,18 @@ export default function Home() {
     });
   };
 
-  const handleSync = () => {
-    queryClient.invalidateQueries({ queryKey: [apiUrl] });
+  const handleSync = async () => {
+    try {
+      const response = await fetch('/api/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      const result = await response.json();
+      console.log('Sync result:', result);
+      queryClient.invalidateQueries({ queryKey: [apiUrl] });
+    } catch (error) {
+      console.error('Sync failed:', error);
+    }
   };
 
   return (

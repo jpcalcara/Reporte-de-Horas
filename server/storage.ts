@@ -33,7 +33,6 @@ export class MemStorage implements IStorage {
         hours: 8,
         notes: "Desarrollo de dashboard principal",
         pipefyLink: null,
-        pipefyLink: null,
       },
       {
         pmName: "María González",
@@ -275,7 +274,12 @@ export class MemStorage implements IStorage {
 
   async createTimeEntry(insertEntry: InsertTimeEntry): Promise<TimeEntry> {
     const id = randomUUID();
-    const entry: TimeEntry = { ...insertEntry, id };
+    const entry: TimeEntry = { 
+      ...insertEntry, 
+      id,
+      notes: insertEntry.notes ?? null,
+      pipefyLink: insertEntry.pipefyLink ?? null,
+    };
     this.timeEntries.set(id, entry);
     return entry;
   }
