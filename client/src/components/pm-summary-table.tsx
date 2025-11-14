@@ -1,5 +1,4 @@
-import { useState } from "react";
-import React from "react";
+import { useState, Fragment } from "react";
 import { ChevronDown, ChevronUp, CheckCircle, AlertTriangle } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -65,7 +64,7 @@ export function PMSummaryTable({ pmSummaries }: PMSummaryTableProps) {
               const isEven = index % 2 === 0;
               const hasHours = pm.totalHours > 0;
               return (
-                <React.Fragment key={pm.pmName}>
+                <Fragment key={pm.pmName}>
                   <TableRow
                     className={`${hasHours ? 'hover-elevate cursor-pointer' : ''} ${isEven ? '' : 'bg-muted/20'}`}
                     onClick={() => toggleRow(pm.pmName, hasHours)}
@@ -123,7 +122,7 @@ export function PMSummaryTable({ pmSummaries }: PMSummaryTableProps) {
                       </TableCell>
                     </TableRow>
                   )}
-                </React.Fragment>
+                </Fragment>
               );
             })}
           </TableBody>
